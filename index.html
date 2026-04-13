@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FORGE">
+<title>FORGE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VARIABLES (Soporte Modo Oscuro y Claro) */
+:root[data-theme="dark"] {
+  --bg: #0a0a0b; --bg2: #111114; --bg3: #18181d; --bg4: #202028;
+  --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.12);
+  --accent: #e8ff47; --accent2: #ff6b35; --accent3: #7c4dff;
+  --text: #f0f0f5; --text2: #888899; --text3: #555566;
+  --red: #ff4d6d; --green: #4dffb4; --run: #47e8ff; --nut: #fbbf24;
+}
+:root[data-theme="light"] {
+  --bg: #f5f5f7; --bg2: #ebebeb; --bg3: #ffffff; --bg4: #f0f0f0;
+  --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.15);
+  --accent: #b3c618; --accent2: #e04a14; --accent3: #5c2bd6;
+  --text: #1a1a1c; --text2: #555566; --text3: #888899;
+  --red: #e62e4d; --green: #14c979; --run: #0b9ed9; --nut: #d99a07;
+}
+
+:root {
+  --card-r: 18px;
+  --st: env(safe-area-inset-top, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body {font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;padding-bottom:calc(82px + var(--sb)); transition: background 0.3s, color 0.3s;}
+
+/* HEADER & THEME TOGGLE */
+.hdr {padding:calc(var(--st) + 14px) 20px 14px;position:sticky;top:0;background:linear-gradient(to bottom,var(--bg) 75%,transparent);z-index:100;backdrop-filter:blur(20px);}
+.hdr-in {display:flex;align-items:center;justify-content:space-between;}
+.logo {font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:.1em;color:var(--accent);}
+.logo span {color:var(--text2);}
+.theme-toggle {background:var(--bg4);border:1px solid var(--border);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text);}
+.theme-toggle svg {width:20px;height:20px;fill:currentColor;}
+
+/* BOTTOM NAVIGATION */
+.bnav {position:fixed;bottom:0;left:0;right:0;background:var(--bg);backdrop-filter:blur(30px);border-top:1px solid var(--border);display:flex;padding-bottom:var(--sb);z-index:200;}
+.nb {flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 0 8px;gap:4px;background:none;border:none;color:var(--text3);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;letter-spacing:.05em;}
+.nb.active {color:var(--accent);}
+.nb svg {width:22px;height:22px;fill:currentColor;}
+.nd {width:4px;height:4px;border-radius:50%;background:var(--accent);opacity:0;}
+.nb.active .nd {opacity:1;}
+
+/* SCREENS */
+.screen {display:none;animation:fadeIn .2s ease; padding: 0 16px;}
+.screen.active {display:block;}
+@keyframes fadeIn {from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* TITLES & CARDS */
+.stitle {font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:.05em;color:var(--text);margin: 20px 0 12px;}
+.card {background:var(--bg3);border:1px solid var(--border);border-radius:var(--card-r);padding:18px;margin-bottom:12px;box-shadow: 0 4px 12px rgba(0,0,0,0.05);}
+.grid-2 {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+
+/* HOME DASHBOARD */
+.menu-btn {background:var(--bg4);border:1px solid var(--border);border-radius:var(--card-r);padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:transform 0.1s;}
+.menu-btn:active {transform:scale(0.96);}
+.menu-btn svg {width:32px;height:32px;fill:var(--accent);}
+.menu-btn.run svg {fill:var(--run);}
+.menu-btn.diet svg {fill:var(--nut);}
+.menu-btn.prog svg {fill:var(--accent3);}
+.menu-lbl {font-size:14px;font-weight:700;color:var(--text);}
+
+/* WEEKLY SUMMARY */
+.weekly-summary {background:linear-gradient(135deg, var(--bg3), var(--bg4));border:1px solid var(--border);border-radius:var(--card-r);padding:18px;margin-bottom:20px;}
+.ws-title {font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:12px;}
+.ws-stats {display:flex;justify-content:space-between;align-items:center;}
+.ws-item {text-align:center;}
+.ws-val {font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--accent);}
+.ws-lbl {font-size:11px;color:var(--text3);margin-top:4px;}
+
+/* WORKOUT SECTION */
+.btn-primary {width:100%;background:var(--accent);color:#0a0a0b;border:none;border-radius:12px;padding:15px;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.05em;cursor:pointer;margin-bottom:12px;}
+.btn-primary.run {background:var(--run);}
+.btn-secondary {width:100%;background:var(--bg4);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:12px; display:flex; justify-content:center; gap:8px; align-items:center;}
+.btn-secondary svg {width:18px;height:18px;fill:currentColor;}
+
+.ex-card {background:var(--bg3);border:1px solid var(--border);border-radius:var(--card-r);padding:16px;margin-bottom:12px;}
+.ex-header {display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.ex-title {font-size:16px;font-weight:700;color:var(--text);}
+.pr-badge {background:rgba(232,255,71,.15);color:var(--accent);padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;border:1px solid rgba(232,255,71,.3);}
+.prog-rec {background:rgba(77,255,180,.1);color:var(--green);font-size:12px;padding:8px 12px;border-radius:8px;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.prog-rec svg {width:14px;height:14px;fill:currentColor;}
+
+/* SETS GRID */
+.sets-grid {display:grid;grid-template-columns:30px 1fr 1fr 40px;gap:8px;align-items:center;margin-bottom:8px;text-align:center;}
+.sets-hdr {font-size:11px;color:var(--text3);font-weight:700;}
+.set-input {background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px;text-align:center;font-weight:700;width:100%;}
+.set-input:focus {border-color:var(--accent);outline:none;}
+.check-btn {background:var(--bg4);border:1px solid var(--border);border-radius:8px;height:100%;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.check-btn.done {background:var(--green);border-color:var(--green);color:#0a0a0b;}
+
+/* DIET & CALCULATOR */
+.meal-card {background:var(--bg4);border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid var(--border);}
+.meal-hdr {display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:8px;color:var(--text);}
+.meal-cals {color:var(--nut);}
+.add-food {color:var(--text3);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;}
+
+.calc-group {margin-bottom:14px;}
+.calc-lbl {display:block;font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:700;}
+.calc-input, .calc-select {width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px;font-family:'DM Sans';font-size:14px;}
+.calc-result {background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);padding:20px;border-radius:12px;text-align:center;margin-top:20px;display:none;}
+.c-val {font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--nut);}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="logo">FORGE<span>.</span></div>
+    <div class="theme-toggle" id="themeBtn" onclick="toggleTheme()">
+      <svg id="moonIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg id="sunIcon" style="display:none;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </div>
+  </div>
+</header>
+
+<main id="sc-home" class="screen active">
+  <div class="stitle">Panel Principal</div>
+  <div class="grid-2">
+    <div class="menu-btn" onclick="navTo('sc-work')">
+      <svg viewBox="0 0 24 24"><path d="M20.66 11.34l-2.07-2.07c-.39-.39-1.02-.39-1.41 0L14.34 12l2.83 2.83 2.83-2.83c.39-.39.39-1.02.66-1.41zM3.34 11.34l2.07-2.07c.39-.39 1.02-.39 1.41 0L9.66 12l-2.83 2.83-2.83-2.83c-.39-.39-.39-1.02-.66-1.41zM11.66 12l-2.83-2.83 1.41-1.41 2.83 2.83-1.41 1.41zm2.83-2.83l-1.41-1.41-2.83 2.83 1.41 1.41 2.83-2.83z"/></svg>
+      <div class="menu-lbl">Rutinas</div>
+    </div>
+    <div class="menu-btn run" onclick="navTo('sc-work')">
+      <svg viewBox="0 0 24 24"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></svg>
+      <div class="menu-lbl">Running</div>
+    </div>
+    <div class="menu-btn diet" onclick="navTo('sc-diet')">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+      <div class="menu-lbl">Nutrición</div>
+    </div>
+    <div class="menu-btn prog" onclick="navTo('sc-prog')">
+      <svg viewBox="0 0 24 24"><path d="M3 3v18h18M9 15l3-3 4 4 5-5M9 15v6M12 12v9M16 16v5M21 10v11"/></svg>
+      <div class="menu-lbl">Progreso</div>
+    </div>
+  </div>
+
+  <div class="weekly-summary">
+    <div class="ws-title">Resumen de la Semana</div>
+    <div class="ws-stats">
+      <div class="ws-item">
+        <div class="ws-val">4</div>
+        <div class="ws-lbl">Sesiones</div>
+      </div>
+      <div class="ws-item">
+        <div class="ws-val">12<span style="font-size:14px">km</span></div>
+        <div class="ws-lbl">Corridos</div>
+      </div>
+      <div class="ws-item">
+        <div class="ws-val">2.5<span style="font-size:14px">k</span></div>
+        <div class="ws-lbl">Kcal Med.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<main id="sc-work" class="screen">
+  <div class="stitle">Sesión de Hoy</div>
+  
+  <button class="btn-secondary" onclick="addRunning()">
+    <svg viewBox="0 0 24 24"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></svg>
+    Añadir bloque de Running
+  </button>
+
+  <div class="ex-card">
+    <div class="ex-header">
+      <div class="ex-title">Press de Banca Plano</div>
+      <div class="pr-badge">PR: 100 kg</div>
+    </div>
+    
+    <div class="prog-rec">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      Recomendación: Sube +2.5kg hoy (Última sesión: 10 repes)
+    </div>
+
+    <div class="sets-grid">
+      <div class="sets-hdr">Set</div>
+      <div class="sets-hdr">kg</div>
+      <div class="sets-hdr">Reps</div>
+      <div class="sets-hdr">✓</div>
+    </div>
+    <div class="sets-grid">
+      <div style="font-weight:700;color:var(--text3)">1</div>
+      <input type="number" class="set-input" value="90">
+      <input type="number" class="set-input" value="10">
+      <div class="check-btn" onclick="this.classList.toggle('done')">✔</div>
+    </div>
+    <div class="sets-grid">
+      <div style="font-weight:700;color:var(--text3)">2</div>
+      <input type="number" class="set-input" value="92.5">
+      <input type="number" class="set-input" placeholder="-">
+      <div class="check-btn" onclick="this.classList.toggle('done')">✔</div>
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="finishWorkout()">Finalizar Sesión y Actualizar Semana</button>
+</main>
+
+<main id="sc-diet" class="screen">
+  <div class="stitle">Diario de Nutrición</div>
+  
+  <div class="card">
+    <div class="meal-card">
+      <div class="meal-hdr"><span>Desayuno</span> <span class="meal-cals">450 kcal</span></div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px;">Avena con proteína y plátano</div>
+      <div class="add-food">+ Añadir alimento</div>
+    </div>
+    <div class="meal-card">
+      <div class="meal-hdr"><span>Comida</span> <span class="meal-cals">800 kcal</span></div>
+      <div class="add-food">+ Añadir alimento</div>
+    </div>
+    <div class="meal-card">
+      <div class="meal-hdr"><span>Cena</span> <span class="meal-cals">0 kcal</span></div>
+      <div class="add-food">+ Añadir alimento</div>
+    </div>
+  </div>
+
+  <div class="stitle">Calculadora Inteligente</div>
+  <div class="card" id="calc-form">
+    <div class="grid-2">
+      <div class="calc-group">
+        <label class="calc-lbl">Género</label>
+        <select class="calc-select" id="c-gen">
+          <option value="m">Hombre</option>
+          <option value="f">Mujer</option>
+        </select>
+      </div>
+      <div class="calc-group">
+        <label class="calc-lbl">Edad</label>
+        <input type="number" id="c-age" class="calc-input" placeholder="Ej: 25">
+      </div>
+      <div class="calc-group">
+        <label class="calc-lbl">Peso (kg)</label>
+        <input type="number" id="c-weight" class="calc-input" placeholder="Ej: 75">
+      </div>
+      <div class="calc-group">
+        <label class="calc-lbl">Altura (cm)</label>
+        <input type="number" id="c-height" class="calc-input" placeholder="Ej: 180">
+      </div>
+    </div>
+    
+    <div class="calc-group">
+      <label class="calc-lbl">Nivel de Actividad</label>
+      <select class="calc-select" id="c-act">
+        <option value="1.2">Sedentario (Poco o nulo ejercicio)</option>
+        <option value="1.375">Ligero (Ejercicio 1-3 días/sem)</option>
+        <option value="1.55">Moderado (Ejercicio 3-5 días/sem)</option>
+        <option value="1.725">Activo (Ejercicio 6-7 días/sem)</option>
+      </select>
+    </div>
+    <div class="calc-group">
+      <label class="calc-lbl">Objetivo</label>
+      <select class="calc-select" id="c-obj">
+        <option value="-500">Definición (Perder grasa)</option>
+        <option value="0">Mantenimiento</option>
+        <option value="300">Volumen (Ganar músculo)</option>
+      </select>
+    </div>
+    
+    <button class="btn-primary" style="background:var(--nut);margin-top:10px;" onclick="calculateDiet()">Calcular Macros</button>
+
+    <div class="calc-result" id="calc-result">
+      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px;">TUS CALORÍAS DIARIAS:</div>
+      <div class="c-val" id="c-total">0</div>
+      <div style="display:flex;justify-content:space-between;margin-top:15px;font-size:12px;color:var(--text2);">
+        <div>Proteína: <br><strong style="color:var(--text);font-size:14px;" id="c-pro">0g</strong></div>
+        <div>Carbos: <br><strong style="color:var(--text);font-size:14px;" id="c-car">0g</strong></div>
+        <div>Grasas: <br><strong style="color:var(--text);font-size:14px;" id="c-fat">0g</strong></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<main id="sc-prog" class="screen">
+  <div class="stitle">Tu Progreso</div>
+  <div class="card">
+    <div style="text-align:center;color:var(--text2);padding:40px 0;">
+      <svg style="width:40px;height:40px;fill:var(--text3);margin-bottom:10px;" viewBox="0 0 24 24"><path d="M3 3v18h18M9 15l3-3 4 4 5-5M9 15v6M12 12v9M16 16v5M21 10v11"/></svg>
+      <p>Estadísticas y gráficas en desarrollo...</p>
+    </div>
+  </div>
+</main>
+
+<nav class="bnav">
+  <button class="nb active" onclick="navTo('sc-home', this)">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    Inicio
+    <div class="nd"></div>
+  </button>
+  <button class="nb" onclick="navTo('sc-work', this)">
+    <svg viewBox="0 0 24 24"><path d="M20.66 11.34l-2.07-2.07c-.39-.39-1.02-.39-1.41 0L14.34 12l2.83 2.83 2.83-2.83c.39-.39.39-1.02.66-1.41zM3.34 11.34l2.07-2.07c.39-.39 1.02-.39 1.41 0L9.66 12l-2.83 2.83-2.83-2.83c-.39-.39-.39-1.02-.66-1.41zM11.66 12l-2.83-2.83 1.41-1.41 2.83 2.83-1.41 1.41zm2.83-2.83l-1.41-1.41-2.83 2.83 1.41 1.41 2.83-2.83z"/></svg>
+    Rutina
+    <div class="nd"></div>
+  </button>
+  <button class="nb" onclick="navTo('sc-diet', this)">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+    Dieta
+    <div class="nd"></div>
+  </button>
+  <button class="nb" onclick="navTo('sc-prog', this)">
+    <svg viewBox="0 0 24 24"><path d="M3 3v18h18M9 15l3-3 4 4 5-5M9 15v6M12 12v9M16 16v5M21 10v11"/></svg>
+    Progreso
+    <div class="nd"></div>
+  </button>
+</nav>
+
+<script>
+// --- NAVIGATION LOGIC ---
+function navTo(id, btn) {
+  // Hide all screens
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  
+  // Update nav buttons active state if triggered from bottom bar
+  if(btn) {
+    document.querySelectorAll('.nb').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  } else {
+    // Sync bottom bar if navigated from home shortcuts
+    document.querySelectorAll('.nb').forEach(b => b.classList.remove('active'));
+    const index = id === 'sc-work' ? 1 : id === 'sc-diet' ? 2 : id === 'sc-prog' ? 3 : 0;
+    document.querySelectorAll('.nb')[index].classList.add('active');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// --- THEME TOGGLE (Dark/Light Mode) ---
+function toggleTheme() {
+  const root = document.documentElement;
+  const currentTheme = root.getAttribute('data-theme');
+  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', newTheme);
+  
+  // Swap icons
+  document.getElementById('moonIcon').style.display = newTheme === 'dark' ? 'block' : 'none';
+  document.getElementById('sunIcon').style.display = newTheme === 'light' ? 'block' : 'none';
+}
+
+// --- WORKOUT LOGIC ---
+function addRunning() {
+  alert('¡Bloque de Running añadido a la rutina de hoy! Ahora podrás registrar tus kilómetros y tiempo al final de las pesas.');
+}
+
+function finishWorkout() {
+  alert('¡Felicidades! Sesión guardada. La rutina de la próxima semana se ha actualizado automáticamente tomando en cuenta tus pesos de hoy (Progresión Automática aplicada).');
+  navTo('sc-home', document.querySelectorAll('.nb')[0]);
+}
+
+// --- DIET CALCULATOR (Fórmula de Harris-Benedict) ---
+function calculateDiet() {
+  const gen = document.getElementById('c-gen').value;
+  const age = parseInt(document.getElementById('c-age').value);
+  const weight = parseFloat(document.getElementById('c-weight').value);
+  const height = parseFloat(document.getElementById('c-height').value);
+  const act = parseFloat(document.getElementById('c-act').value);
+  const obj = parseFloat(document.getElementById('c-obj').value);
+
+  if(!age || !weight || !height) {
+    alert("Por favor rellena edad, peso y altura."); return;
+  }
+
+  // Tasa Metabólica Basal (TMB)
+  let tmb = 0;
+  if(gen === 'm') {
+    tmb = 88.362 + (13.397 * weight) + (4.799 * height) - (5.677 * age);
+  } else {
+    tmb = 447.593 + (9.247 * weight) + (3.098 * height) - (4.330 * age);
+  }
+
+  // Calorías de Mantenimiento
+  let mainCals = tmb * act;
+  // Calorías Objetivo
+  let targetCals = Math.round(mainCals + obj);
+
+  // Macros (Regla general: 2g prot/kg, 1g grasa/kg, resto carbos)
+  let prot = Math.round(weight * 2); 
+  let fat = Math.round(weight * 1);
+  let protCals = prot * 4;
+  let fatCals = fat * 9;
+  let carbCals = targetCals - (protCals + fatCals);
+  let carb = Math.round(carbCals / 4);
+
+  // Update UI
+  document.getElementById('c-total').innerText = targetCals + " kcal";
+  document.getElementById('c-pro').innerText = prot + "g";
+  document.getElementById('c-fat').innerText = fat + "g";
+  document.getElementById('c-car').innerText = carb > 0 ? carb + "g" : "0g";
+  
+  document.getElementById('calc-result').style.display = 'block';
+}
+</script>
+</body>
+</html>
